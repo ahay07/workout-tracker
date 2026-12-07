@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>8-Session Rotation Tracker</title>
+    <title>Huberman 6-Day Workout Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -49,12 +49,17 @@
                     <i data-lucide="dumbbell" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-base md:text-lg leading-tight text-slate-100">8-Session Rotation Tracker</h1>
+                    <h1 class="font-bold text-base md:text-lg leading-tight text-slate-100">Huberman 6-Day Tracker</h1>
                     <p id="lastCompletedBanner" class="text-xs text-slate-400">Last completed: None yet</p>
                 </div>
             </div>
             
             <div class="flex items-center space-x-2">
+                <!-- Quick Rest Timer Toggle -->
+                <button onclick="toggleTimerModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition border border-slate-700">
+                    <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+                    <span id="timerDisplay">01:30</span>
+                </button>
                 <!-- Export CSV Button -->
                 <button onclick="exportToCSV()" title="Export Log to CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition border border-slate-700">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -66,17 +71,12 @@
                     <span class="hidden sm:inline">Import</span>
                     <input type="file" accept=".csv" class="hidden" onchange="importFromCSV(event)">
                 </label>
-                <!-- Quick Rest Timer Toggle -->
-                <button onclick="toggleTimerModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition border border-slate-700">
-                    <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
-                    <span id="timerDisplay">01:30</span>
-                </button>
             </div>
         </div>
-        <!-- Session Navigation Tabs + 8 Planned Day Boxes -->
+        <!-- Session Navigation Tabs + Planned Day Boxes -->
         <div class="max-w-3xl mx-auto px-2 pb-2.5">
             <div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-1" id="daysNav">
-                <!-- Javascript populates 8 session tabs and 8 day text boxes here -->
+                <!-- Javascript populates session tabs and day text boxes here -->
             </div>
         </div>
     </header>
@@ -111,12 +111,12 @@
             </div>
         </div>
 
-        <!-- Conditioning / Finisher Banner -->
+        <!-- Protocol / Conditioning Notes Banner -->
         <div id="warmupBox" class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5 text-sm flex items-start space-x-3 text-slate-300">
             <i data-lucide="flame" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
             <div>
-                <span class="font-semibold text-slate-200">Conditioning / Finisher:</span>
-                <span id="warmupText" class="text-slate-400"> Fast Transition Sets: Use strict rest between main sets.</span>
+                <span class="font-semibold text-slate-200">Protocol Focus:</span>
+                <span id="warmupText" class="text-slate-400"> Strict rest pacing to finish within 45 minutes.</span>
             </div>
         </div>
 
@@ -131,7 +131,7 @@
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1"></i> Reset Session Checks
             </button>
             <button onclick="confirmResetWeek()" class="hover:text-rose-400 flex items-center transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1"></i> Reset All 8 Sessions Checks
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1"></i> Reset All Sessions Checks
             </button>
         </div>
     </main>
@@ -139,8 +139,8 @@
     <!-- Custom Confirmation Banner Modal (Replaces confirm/alert) -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl">
-            <h3 class="text-base font-bold text-white mb-2">Reset All 8 Sessions?</h3>
-            <p class="text-xs text-slate-400 mb-5">This will uncheck all set boxes across all 8 sessions. Your logged weights, notes, and planned days will stay saved.</p>
+            <h3 class="text-base font-bold text-white mb-2">Reset All Sessions?</h3>
+            <p class="text-xs text-slate-400 mb-5">This will uncheck all set boxes across all 7 days. Your logged weights, notes, and planned days will stay saved.</p>
             <div class="flex space-x-2">
                 <button onclick="closeConfirmModal()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium text-xs">Cancel</button>
                 <button onclick="executeResetWeek()" class="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-medium text-xs">Reset Checks</button>
@@ -160,8 +160,9 @@
                 01:30
             </div>
             
-            <div class="grid grid-cols-4 gap-1.5 mb-4">
+            <div class="grid grid-cols-5 gap-1 mb-4">
                 <button onclick="setTimer(30)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">30s</button>
+                <button onclick="setTimer(45)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">45s</button>
                 <button onclick="setTimer(60)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">60s</button>
                 <button onclick="setTimer(75)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">75s</button>
                 <button onclick="setTimer(90)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">90s</button>
@@ -180,128 +181,107 @@
 
     <!-- Application JavaScript Logic -->
     <script>
-        // Rotating 8-Session Routine Data Structure
+        // Huberman 6-Day Protocol + Rest Day Data Structure (Max 45-Min Sessions)
         const workoutData = [
             {
-                id: 'c1',
-                shortLabel: 'Cardio 1',
-                day: 'Cardio 1',
-                title: 'Cardio 1 - Steady Run',
-                focus: 'Aerobic Base',
+                id: 'zone2',
+                shortLabel: 'Zone 2',
+                day: 'Low Intensity Cardio',
+                title: 'Low Intensity Cardio (Zone 2)',
+                focus: 'Aerobic Base (40–45 min)',
                 location: 'Gym',
-                finisher: 'None listed — steady 30-minute run.',
+                finisher: 'No rest — continuous steady effort (run, bike, or row) at conversational pace.',
                 exercises: [
-                    { id: 'c1_1', name: 'Run', detail: 'Continuous steady effort', sets: 1, targetReps: '30min', restRule: 'N/A', initialNote: '' }
+                    { id: 'z2_1', name: 'Zone 2 Steady Cardio (Run, Bike, or Row)', detail: 'No rest — continuous steady pace', sets: 1, targetReps: '40-45 min', restRule: 'None', initialNote: '35min' }
                 ]
             },
             {
-                id: 'c2',
-                shortLabel: 'Cardio 2',
-                day: 'Cardio 2',
-                title: 'Cardio 2 - HIIT Intervals',
-                focus: 'High Intensity',
-                location: 'Gym',
-                finisher: 'None listed — complete 4 interval rounds.',
-                exercises: [
-                    { id: 'c2_1', name: 'HIIT', detail: '4 min on, recovery x4', sets: 4, targetReps: '4 min on + recovery', restRule: 'Recovery between rounds', initialNote: '' }
-                ]
-            },
-            {
-                id: 'pa',
-                shortLabel: 'Push A',
-                day: 'Push (A)',
-                title: 'Push (A) - Strength',
-                focus: 'Strength',
+                id: 'legs',
+                shortLabel: 'Legs',
+                day: 'Legs',
+                title: 'Legs - Strength & Hypertrophy',
+                focus: 'Quads, Hams, Glutes, Calves',
                 location: 'Home or Gym',
-                finisher: 'Fast Transition Sets: Use strict rest between main sets.',
+                finisher: 'Strict rest periods (30s–90s) to complete session within 45 minutes.',
                 exercises: [
-                    { id: 'pa_1', name: '1. Barbell Bench Press', detail: 'Strict rest: 90s', sets: 4, targetReps: '5-8', restRule: '90s', initialNote: '4x8, 150lb' },
-                    { id: 'pa_2a', name: '2A. Barbell Overhead Press (Superset 2A/2B)', detail: '30s rest between 2A and 2B', sets: 3, targetReps: '8-10', restRule: '30s to 2B', initialNote: '3x10, 60lb**' },
-                    { id: 'pa_2b', name: '2B. Pull-ups/Chin-ups (Superset 2A/2B)', detail: '90s rest after 2B', sets: 3, targetReps: '6-10', restRule: '90s after 2B', initialNote: '3x8' },
-                    { id: 'pa_3a', name: '3A. DB Incline Bench Press (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '10-12', restRule: '30s to 3B', initialNote: '3x10, 110lb' },
-                    { id: 'pa_3b', name: '3B. Tricep Extensions (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '12-15', restRule: '60s after 3B', initialNote: '3x10, 40lb' }
+                    { id: 'leg_1', name: '1. Barbell Back Squats', detail: 'Strict rest: 90s', sets: 4, targetReps: '5-8', restRule: '90s', initialNote: '4x8, 150lb' },
+                    { id: 'leg_2', name: '2. Barbell RDLs', detail: 'Strict rest: 75s', sets: 3, targetReps: '8-10', restRule: '75s', initialNote: '3x8, 140lb' },
+                    { id: 'leg_3a', name: '3A. Seated Calf Raises (Superset 3A/3B)', detail: '30s rest to 3B', sets: 3, targetReps: '15-20', restRule: '30s to 3B', initialNote: '3x15, 35lb' },
+                    { id: 'leg_3b', name: '3B. Weighted Glute Bridge (Superset 3A/3B)', detail: '60s rest after 3B', sets: 2, targetReps: '15-20', restRule: '60s after 3B', initialNote: '3x15, 35lb' }
                 ]
             },
             {
-                id: 'pulla',
-                shortLabel: 'Pull A',
-                day: 'Pull (A)',
-                title: 'Pull (A) - Strength',
-                focus: 'Strength',
-                location: 'Gym',
-                finisher: 'Rower Finisher (5 min EMOM): 30s Max Effort, 30s Rest (x5)',
+                id: 'rest',
+                shortLabel: 'Rest',
+                day: 'Rest + Recovery',
+                title: 'Rest + Recovery',
+                focus: 'Active Recovery',
+                location: 'Anywhere',
+                finisher: 'Complete rest, light walking, or 10–15 minutes of mobility and stretching.',
                 exercises: [
-                    { id: 'pulla_1', name: '1. Barbell Bent-Over Row', detail: 'Strict rest: 90s', sets: 4, targetReps: '6-10', restRule: '90s', initialNote: '' },
-                    { id: 'pulla_2', name: '2. Pull-ups/Chin-ups', detail: 'Strict rest: 90s', sets: 3, targetReps: '8-12', restRule: '90s', initialNote: '' },
-                    { id: 'pulla_3a', name: '3A. DB Bicep Curls (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '10-12', restRule: '30s to 3B', initialNote: '' },
-                    { id: 'pulla_3b', name: '3B. Face Pulls (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '15-20', restRule: '60s after 3B', initialNote: '' }
+                    { id: 'rest_1', name: 'Active Recovery / Mobility', detail: 'Light walk, stretching, or full rest', sets: 1, targetReps: '15-30 min', restRule: 'N/A', initialNote: '' }
                 ]
             },
             {
-                id: 'la',
-                shortLabel: 'Legs A',
-                day: 'Legs (A)',
-                title: 'Legs (A) - Strength',
-                focus: 'Strength',
+                id: 'torso',
+                shortLabel: 'Torso',
+                day: 'Chest, Back & Core',
+                title: 'Torso - Chest, Back & Core',
+                focus: 'Antagonist Supersets',
                 location: 'Home or Gym',
-                finisher: 'Kettlebell Finisher (5 min EMOM): 5-10 Kettlebell Swings every minute on the minute.',
+                finisher: 'Pair Chest & Back supersets (30s–45s between A/B) to finish in 40–45 minutes.',
                 exercises: [
-                    { id: 'la_1', name: '1. Barbell Back Squats', detail: 'Strict rest: 90s', sets: 4, targetReps: '5-8', restRule: '90s', initialNote: '' },
-                    { id: 'la_2', name: '2. Barbell RDLs', detail: 'Strict rest: 75s', sets: 3, targetReps: '8-10', restRule: '75s', initialNote: '' },
-                    { id: 'la_3a', name: '3A. DB Walking Lunges (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '10-12/leg', restRule: '30s to 3B', initialNote: '' },
-                    { id: 'la_3b', name: '3B. Seated Calf Raises (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '15-20', restRule: '60s after 3B', initialNote: '' }
+                    { id: 'tor_1a', name: '1A. Barbell Bench Press (Superset 1A/1B)', detail: '45s rest to 1B', sets: 4, targetReps: '5-8', restRule: '45s to 1B', initialNote: '4x8, 150lb' },
+                    { id: 'tor_1b', name: '1B. Barbell Bent-Over Row (Superset 1A/1B)', detail: '90s rest after 1B', sets: 4, targetReps: '6-10', restRule: '90s after 1B', initialNote: '4x8, 90lb' },
+                    { id: 'tor_2a', name: '2A. DB Incline Bench Press (Superset 2A/2B)', detail: '30s rest to 2B', sets: 3, targetReps: '10-12', restRule: '30s to 2B', initialNote: '3x10, 110lb' },
+                    { id: 'tor_2b', name: '2B. Pull-ups / Chin-ups (Superset 2A/2B)', detail: '75s rest after 2B', sets: 3, targetReps: '6-10', restRule: '75s after 2B', initialNote: '3x8' },
+                    { id: 'tor_3', name: '3. Hanging Knee Raises', detail: 'Strict rest: 60s', sets: 3, targetReps: '12-15', restRule: '60s', initialNote: '3x12' }
                 ]
             },
             {
-                id: 'pb',
-                shortLabel: 'Push B',
-                day: 'Push (B)',
-                title: 'Push (B) - Balance',
-                focus: 'Balance',
+                id: 'modcardio',
+                shortLabel: 'Mod Cardio',
+                day: 'Moderate Cardio',
+                title: 'Moderate Intensity Cardio',
+                focus: 'Zone 3/4 Tempo (~130 bpm)',
                 location: 'Gym',
-                finisher: 'Heavy Bag Finisher (5 min): High-intensity punching/kicking rounds with short active rest.',
+                finisher: '25 minutes steady Zone 3/4 effort (~130 bpm) plus brief warm-up/cool-down.',
                 exercises: [
-                    { id: 'pb_1', name: '1. DB Single-Arm Bench Press', detail: 'Strict rest: 75s', sets: 3, targetReps: '8-12/arm', restRule: '75s', initialNote: '' },
-                    { id: 'pb_2a', name: '2A. Half-Kneeling Overhead Press (Superset 2A/2B)', detail: '30s rest between 2A and 2B', sets: 3, targetReps: '10-15/arm', restRule: '30s to 2B', initialNote: '' },
-                    { id: 'pb_2b', name: '2B. Lateral Raises (Superset 2A/2B)', detail: '60s rest after 2B', sets: 3, targetReps: '15-20', restRule: '60s after 2B', initialNote: '' },
-                    { id: 'pb_3a', name: '3A. Dip or Push-ups (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '10-15', restRule: '30s to 3B', initialNote: '' },
-                    { id: 'pb_3b', name: '3B. Kettlebell Floor Press (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '12-15', restRule: '60s after 3B', initialNote: '' }
+                    { id: 'mc_1', name: 'Moderate Cardio (Zone 3/4)', detail: 'Target ~130 bpm continuous effort', sets: 1, targetReps: '25 min', restRule: 'None', initialNote: '' }
                 ]
             },
             {
-                id: 'pullb',
-                shortLabel: 'Pull B',
-                day: 'Pull (B)',
-                title: 'Pull (B) - Stability',
-                focus: 'Stability',
-                location: 'Home',
-                finisher: 'Treadmill Finisher (5 min): 30s Sprint (MAX Speed), 60s Walk. Repeat 3 times.',
+                id: 'limbs',
+                shortLabel: 'Shoulders/Arms',
+                day: 'Shoulders, Biceps, Triceps & Core',
+                title: 'Shoulders, Biceps, Triceps & Core',
+                focus: 'Delts, Arms & Core Supersets',
+                location: 'Home or Gym',
+                finisher: 'Fast 30s transitions between A and B exercises to stay under 45 minutes.',
                 exercises: [
-                    { id: 'pullb_1', name: '1. DB Single-Arm Row', detail: 'Strict rest: 75s', sets: 3, targetReps: '10-12/arm', restRule: '75s', initialNote: '' },
-                    { id: 'pullb_2a', name: '2A. Kettlebell High Pulls (Superset 2A/2B)', detail: '30s rest between 2A and 2B', sets: 3, targetReps: '10-15', restRule: '30s to 2B', initialNote: '' },
-                    { id: 'pullb_2b', name: '2B. Banded Pull-Aparts (Superset 2A/2B)', detail: '60s rest after 2B', sets: 3, targetReps: '20-30', restRule: '60s after 2B', initialNote: '' },
-                    { id: 'pullb_3a', name: '3A. Hammer Curls (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '10-15', restRule: '30s to 3B', initialNote: '' },
-                    { id: 'pullb_3b', name: '3B. Reverse DB Flyes (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '12-15', restRule: '60s after 3B', initialNote: '' }
+                    { id: 'sh_1a', name: '1A. Barbell Overhead Press (or Half-Kneeling DB OHP)', detail: 'Superset 1A/1B — 30s rest to 1B', sets: 3, targetReps: '8-10', restRule: '30s to 1B', initialNote: '3x8, 65lb' },
+                    { id: 'sh_1b', name: '1B. Face Pulls (Superset 1A/1B)', detail: '75s rest after 1B', sets: 3, targetReps: '15-20', restRule: '75s after 1B', initialNote: '3x15' },
+                    { id: 'sh_2a', name: '2A. DB Bicep Curls or Hammer Curls (Superset 2A/2B)', detail: '30s rest to 2B', sets: 3, targetReps: '10-12', restRule: '30s to 2B', initialNote: '3x10, 20lb per arm' },
+                    { id: 'sh_2b', name: '2B. Tricep Extensions or Dips (Superset 2A/2B)', detail: '60s rest after 2B', sets: 3, targetReps: '12-15', restRule: '60s after 2B', initialNote: '3x12 dips' },
+                    { id: 'sh_3a', name: '3A. DB Lateral Raises (Superset 3A/3B)', detail: '30s rest to 3B', sets: 3, targetReps: '15-20', restRule: '30s to 3B', initialNote: '3x15, 10lb per arm' },
+                    { id: 'sh_3b', name: '3B. Russian Twists or Ab Rolls (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '12-15', restRule: '60s after 3B', initialNote: '' }
                 ]
             },
             {
-                id: 'lb',
-                shortLabel: 'Legs B',
-                day: 'Legs (B)',
-                title: 'Legs (B) - Balance/Endurance',
-                focus: 'Balance/Endurance',
-                location: 'Home',
-                finisher: 'Bodyweight Finisher (5 min AMRAP): 10 Burpees, 10 Bodyweight Squats, 10 Push-ups. Rest only as needed.',
+                id: 'hiit',
+                shortLabel: 'HIIT',
+                day: 'HIIT Cardio',
+                title: 'HIIT Cardio Intervals',
+                focus: 'Max VO2 / Anaerobic',
+                location: 'Gym',
+                finisher: '4 rounds of 4 minutes hard effort with active recovery between rounds.',
                 exercises: [
-                    { id: 'lb_1', name: '1. DB Bulgarian Split Squats', detail: 'Strict rest: 75s', sets: 3, targetReps: '8-12/leg', restRule: '75s', initialNote: '' },
-                    { id: 'lb_2', name: '2. Single-Leg DB RDLs', detail: 'Strict rest: 75s', sets: 3, targetReps: '8-10/leg', restRule: '75s', initialNote: '' },
-                    { id: 'lb_3a', name: '3A. KB Goblet Squat (Superset 3A/3B)', detail: '30s rest between 3A and 3B', sets: 3, targetReps: '15-20', restRule: '30s to 3B', initialNote: '' },
-                    { id: 'lb_3b', name: '3B. Weighted Glute Bridge (Superset 3A/3B)', detail: '60s rest after 3B', sets: 3, targetReps: '15-20', restRule: '60s after 3B', initialNote: '' }
+                    { id: 'hiit_1', name: 'HIIT Intervals (4 min on, recovery x4)', detail: '4 rounds hard effort + recovery', sets: 4, targetReps: '4 min on', restRule: 'Recovery', initialNote: '4x4 min' }
                 ]
             }
         ];
 
-        // Build default starting Week 1 notes from routine definitions
+        // Build default starting notes from routine definitions
         function getDefaultNotes() {
             const defaults = {};
             workoutData.forEach(session => {
@@ -314,10 +294,10 @@
             return defaults;
         }
 
-        // LocalStorage State Management
-        const STORAGE_KEY = 'workout_rotation_state_v2';
+        // LocalStorage State Management (v3 key for Huberman 6-Day Protocol)
+        const STORAGE_KEY = 'huberman_workout_state_v3';
         let state = {
-            currentDayIndex: 2, // Start on Push (A) by default
+            currentDayIndex: 0,
             completedSets: {},
             exerciseNotes: getDefaultNotes(),
             sessionDays: {},
@@ -331,7 +311,7 @@
                 try {
                     const parsed = JSON.parse(saved);
                     state = {
-                        currentDayIndex: typeof parsed.currentDayIndex === 'number' ? parsed.currentDayIndex : 2,
+                        currentDayIndex: typeof parsed.currentDayIndex === 'number' ? parsed.currentDayIndex : 0,
                         completedSets: parsed.completedSets || {},
                         exerciseNotes: { ...defaultNotes, ...(parsed.exerciseNotes || {}) },
                         sessionDays: parsed.sessionDays || {},
@@ -604,7 +584,7 @@
             const link = document.createElement("a");
             const dateStr = new Date().toISOString().split('T')[0];
             link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `rotation_workout_log_${dateStr}.csv`);
+            link.setAttribute("download", `huberman_workout_log_${dateStr}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
