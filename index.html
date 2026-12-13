@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>8-Session Workout Tracker</title>
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>4x Strength + 2x Cardio Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -11,25 +14,28 @@
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
                     colors: {
                         brand: {
-                            50: '#f5f3ff',
-                            400: '#a78bfa',
-                            500: '#8b5cf6',
-                            600: '#7c3aed',
-                            700: '#6d28d9',
-                            900: '#4c1d95',
-                            950: '#2e1065',
+                            50: '#eef2ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
                         }
                     }
                 }
             }
         }
     </script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Custom scrollbar for horizontal tabs on mobile */
+        /* Hide scrollbar on horizontal tabs while preserving smooth touch scroll */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -41,474 +47,549 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col selection:bg-brand-500 selection:text-white">
 
-    <!-- Header Navigation -->
+    <!-- Top Sticky Header -->
     <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Left: Title & Last Completed -->
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+            <!-- App Identity + Last Completed Subtitle -->
             <div class="flex items-center space-x-2.5 min-w-0">
-                <div class="p-2 bg-brand-600/20 text-brand-400 rounded-lg shrink-0">
-                    <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                <div class="p-2 bg-brand-600/20 text-brand-400 rounded-xl shrink-0 border border-brand-500/20">
+                    <!-- Dumbbell SVG -->
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+                    </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-bold text-base md:text-lg leading-tight text-slate-100 truncate">8-Session Rotation Tracker</h1>
-                    <p id="lastCompletedBanner" class="text-xs text-slate-400 truncate">Last completed: None yet</p>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight text-slate-100 truncate">4x Strength + 2x Cardio Tracker</h1>
+                    <p id="lastCompletedBanner" class="text-[11px] sm:text-xs text-slate-400 truncate">Ready to start Week 2</p>
                 </div>
             </div>
             
-            <!-- Right/Center Controls: Timer to the left of Export & Import -->
-            <div class="flex items-center space-x-2 shrink-0">
-                <!-- Quick Rest Timer Toggle -->
-                <button onclick="toggleTimerModal()" title="Open Rest Timer" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition border border-slate-700 shadow-sm">
-                    <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
-                    <span id="timerDisplay">01:30</span>
+            <!-- Center/Right Action Controls: [Timer] [Export] [Import] -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+                <!-- Rest Timer Toggle Button (Positioned Left of Export) -->
+                <button onclick="toggleTimerModal()" title="Open Rest Timer" class="bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition border border-slate-700 shadow-sm">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>
+                    </svg>
+                    <span id="timerDisplay" class="font-mono">01:30</span>
                 </button>
                 <!-- Export CSV Button -->
-                <button onclick="exportToCSV()" title="Export Log to CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition border border-slate-700">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <button onclick="exportToCSV()" title="Export Log to CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium flex items-center space-x-1 transition border border-slate-700">
+                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
                     <span class="hidden sm:inline">Export</span>
                 </button>
                 <!-- Import CSV Button -->
-                <label title="Import Log from CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition border border-slate-700 cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5 text-brand-400"></i>
+                <label title="Import Log from CSV" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium flex items-center space-x-1 transition border border-slate-700 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-brand-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+                    </svg>
                     <span class="hidden sm:inline">Import</span>
                     <input type="file" accept=".csv" class="hidden" onchange="importFromCSV(event)">
                 </label>
             </div>
         </div>
 
-        <!-- Session Navigation Tabs + 8 Planned Day Boxes directly underneath -->
-        <div class="max-w-3xl mx-auto px-3 pb-3">
+        <!-- Horizontal Session Navigation Bar (7 Equal-Width Columns + Planned Day Inputs) -->
+        <div class="max-w-3xl mx-auto px-2 pb-2.5">
             <div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-1" id="daysNav">
                 <!-- Populated by JS -->
             </div>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 max-w-3xl w-full mx-auto p-4 space-y-5">
+    <!-- Main Session Workspace -->
+    <main class="flex-1 max-w-3xl w-full mx-auto p-3 sm:p-4 space-y-5">
         
         <!-- Session Overview Card -->
-        <div id="dayHeader" class="bg-gradient-to-r from-slate-900 to-slate-800 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+        <div id="dayHeader" class="bg-gradient-to-br from-slate-900 to-slate-800/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="dayBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-600/20 text-brand-300 border border-brand-500/30">
+                        <span id="dayBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">
                             Kettlebell
                         </span>
-                        <span id="dayDuration" class="text-xs text-slate-400 flex items-center">
-                            <i data-lucide="layers" class="w-3.5 h-3.5 mr-1"></i> Strength & Conditioning
-                        </span>
                         <span id="dayLocation" class="text-xs text-slate-400 flex items-center">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5 mr-1"></i> Home or Gym
+                            <svg class="w-3.5 h-3.5 mr-1 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            Home or Gym
                         </span>
                     </div>
-                    <h2 id="dayTitle" class="text-xl font-bold mt-2 text-white">Kettlebell (home or gym)</h2>
+                    <h2 id="dayTitle" class="text-lg sm:text-xl font-bold mt-2 text-white">Kettlebell Conditioning & Strength</h2>
                 </div>
-                <!-- Session Progress Meter -->
-                <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between">
-                    <span id="progressText" class="text-xs font-medium text-slate-400">0 of 0 sets done</span>
-                    <div class="w-32 bg-slate-700 h-2 rounded-full overflow-hidden mt-1">
-                        <div id="progressBar" class="bg-brand-500 h-full w-0 transition-all duration-300"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Protocol Notes Banner -->
-        <div id="warmupBox" class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5 text-sm flex items-start space-x-3 text-slate-300">
-            <i data-lucide="flame" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
-            <div>
-                <span class="font-semibold text-slate-200">Session Notes:</span>
-                <span id="warmupText" class="text-slate-400"> Strict rest pacing to finish within 45 minutes.</span>
+                <!-- Session Progress & Reset Session Button -->
+                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+                    <div class="sm:text-right">
+                        <span id="progressText" class="text-xs font-medium text-slate-300">0 of 12 sets done</span>
+                        <div class="w-32 bg-slate-700/80 h-2 rounded-full overflow-hidden mt-1">
+                            <div id="progressBar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    <button onclick="resetCurrentDay()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center space-x-1.5 border border-slate-700/80 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                        </svg>
+                        <span>Reset Session</span>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- Exercise Cards List -->
-        <div id="exerciseList" class="space-y-4">
+        <div id="exerciseList" class="space-y-3.5">
             <!-- Populated by JS -->
         </div>
 
-        <!-- Footer Actions -->
-        <div class="pt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 text-xs text-slate-500">
-            <button onclick="resetCurrentDay()" class="hover:text-slate-300 flex items-center transition py-1">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1"></i> Reset Current Session Checks
-            </button>
-            <button onclick="confirmResetWeek()" class="hover:text-rose-400 flex items-center transition py-1">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1"></i> Reset All Sessions Checks
+        <!-- Footer Global Reset -->
+        <div class="pt-4 pb-6 flex items-center justify-between border-t border-slate-800/80 text-xs text-slate-500">
+            <span>Tap any <span class="text-brand-400 font-medium">Rest</span> pill to start timer</span>
+            <button onclick="confirmResetWeek()" class="hover:text-rose-400 flex items-center transition py-1 px-2 rounded-lg">
+                <svg class="w-3.5 h-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                <span>Clear All Week Checks</span>
             </button>
         </div>
     </main>
 
+    <!-- Status Toast Banner -->
+    <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center space-x-2 hidden">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span id="toastText">Saved</span>
+    </div>
+
     <!-- Custom Confirmation Modal -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl">
-            <h3 class="text-base font-bold text-white mb-2">Reset All Session Checks?</h3>
-            <p class="text-xs text-slate-400 mb-5">This will uncheck all set boxes across all 8 sessions. Your logged weights, notes, and planned days will stay saved.</p>
+            <h3 class="text-base font-bold text-white mb-2">Clear All Week Checks?</h3>
+            <p class="text-xs text-slate-400 mb-5 leading-relaxed">This will uncheck all set boxes across all 7 tabs for a fresh week. Your logged weights, reps, and planned days will stay saved.</p>
             <div class="flex space-x-2">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium text-xs">Cancel</button>
-                <button onclick="executeResetWeek()" class="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-medium text-xs">Reset Checks</button>
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-medium text-xs">Cancel</button>
+                <button onclick="executeResetWeek()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-medium text-xs">Clear Checks</button>
             </div>
         </div>
     </div>
 
-    <!-- Rest Timer Overlay Modal -->
+    <!-- Rest Timer Modal -->
     <div id="timerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl relative">
-            <button onclick="toggleTimerModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white">
-                <i data-lucide="x" class="w-5 h-5"></i>
+            <button onclick="toggleTimerModal()" class="absolute top-3.5 right-3.5 p-1 text-slate-400 hover:text-white rounded-lg" title="Close Timer">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
             </button>
             
-            <h3 class="text-sm font-medium text-slate-400 mb-1">Strict Rest Timer</h3>
+            <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-400">Strict Rest Timer</h3>
             <div id="modalTimerClock" class="text-5xl font-mono font-bold text-white tracking-wider my-4">
                 01:30
             </div>
             
-            <div class="grid grid-cols-5 gap-1 mb-4">
-                <button onclick="setTimer(30)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">30s</button>
-                <button onclick="setTimer(45)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">45s</button>
-                <button onclick="setTimer(60)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">60s</button>
-                <button onclick="setTimer(75)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">75s</button>
-                <button onclick="setTimer(90)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold text-xs">90s</button>
+            <!-- Quick-Start Presets: 30s, 45s, 60s, 75s, 90s -->
+            <div class="grid grid-cols-5 gap-1.5 mb-3">
+                <button onclick="quickStartTimer(30)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold text-xs border border-slate-700/70 transition">30s</button>
+                <button onclick="quickStartTimer(45)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold text-xs border border-slate-700/70 transition">45s</button>
+                <button onclick="quickStartTimer(60)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold text-xs border border-slate-700/70 transition">60s</button>
+                <button onclick="quickStartTimer(75)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold text-xs border border-slate-700/70 transition">75s</button>
+                <button onclick="quickStartTimer(90)" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold text-xs border border-slate-700/70 transition">90s</button>
             </div>
 
-            <div class="flex space-x-2">
-                <button id="startTimerBtn" onclick="toggleTimerStart()" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg font-medium text-sm flex items-center justify-center space-x-1">
-                    <i data-lucide="play" class="w-4 h-4"></i> <span>Start</span>
+            <!-- Controls: -15s, Start/Pause, +15s, Reset -->
+            <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="adjustTimerSeconds(-15)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold text-xs border border-slate-700/70 transition">
+                    -15s
                 </button>
-                <button onclick="stopTimer()" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium text-sm">
-                    Reset
+                <button id="startTimerBtn" onclick="toggleTimerStart()" class="col-span-2 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-semibold text-xs flex items-center justify-center space-x-1 shadow-md transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="6 3 20 12 6 21 6 3"/>
+                    </svg>
+                    <span>Start</span>
+                </button>
+                <button onclick="adjustTimerSeconds(15)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl font-semibold text-xs border border-slate-700/70 transition">
+                    +15s
                 </button>
             </div>
+            <button onclick="resetTimer()" class="w-full mt-2 py-2 bg-slate-800/70 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-xl font-medium text-xs border border-slate-800 transition">
+                Reset Timer
+            </button>
         </div>
     </div>
 
-    <!-- Application JavaScript Logic -->
+    <!-- Application JavaScript -->
     <script>
-        // 8-Session Program (4x Strength + 3x Cardio + Rest) matching Week 2 (Dec 14) Spreadsheet
+        // Exact 7-Session Program Data (4x Strength + 2x Cardio + 1x Rest)
         const workoutData = [
             {
                 id: 'kb',
-                shortLabel: 'Kettlebell',
-                day: 'Kettlebell',
-                title: 'Kettlebell (home or gym)',
-                focus: 'Strength & Conditioning',
+                tabLabel: 'Kettlebell',
+                badge: 'Kettlebell',
                 location: 'Home or Gym',
-                finisher: 'Strict 90s rest between sets. Focus on crisp hip hinge and core stability.',
+                subtitle: 'Kettlebell Conditioning & Strength',
+                category: 'strength',
                 exercises: [
-                    { id: 'kb_1', name: '1. KB Swings - single arm', detail: 'Strict rest: 90s', sets: 3, targetReps: '3x30/arm', restRule: '90s', initialNote: '3x30 per arm, 35lb' },
-                    { id: 'kb_2', name: '2. KB Squat - press', detail: 'Strict rest: 90s', sets: 3, targetReps: '3x10/arm', restRule: '90s', initialNote: '3x10 per arm, 35lb' },
-                    { id: 'kb_3', name: '3. KB rotation', detail: 'Strict rest: 90s', sets: 3, targetReps: '3x10/arm', restRule: '90s', initialNote: '3x10 per arm, 20lb' },
-                    { id: 'kb_4', name: '4. KB pushup rows', detail: 'Strict rest: 90s', sets: 3, targetReps: '3x10/arm', restRule: '90s', initialNote: '3x10 per arm, 25lb' }
-                ]
-            },
-            {
-                id: 'zone2',
-                shortLabel: 'Zone 2',
-                day: 'Low Intensity Cardio',
-                title: 'Low Intensity Cardio (gym)',
-                focus: 'Aerobic Base (40–45 min)',
-                location: 'Gym',
-                finisher: 'No rest — continuous steady run, bike, or row at Zone 2 pace.',
-                exercises: [
-                    { id: 'z2_1', name: '40-45 min, zone 2', detail: 'No rest, run, bike, row', sets: 1, targetReps: '40-45 min', restRule: 'No rest, run, bike, row', initialNote: '35min' }
+                    { id: 'kb1', name: '1. KB Swings - single arm', target: '3 x 30/arm', sets: 3, rest: '90s', restSec: 90, defaultLog: '3x30 per arm, 35lb' },
+                    { id: 'kb2', name: '2. KB Squat - press', target: '3 x 10/arm', sets: 3, rest: '90s', restSec: 90, defaultLog: '3x10 per arm, 35lb' },
+                    { id: 'kb3', name: '3. KB rotation', target: '3 x 10/arm', sets: 3, rest: '90s', restSec: 90, defaultLog: '3x10 per arm, 20lb' },
+                    { id: 'kb4', name: '4. KB pushup rows', target: '3 x 10/arm', sets: 3, rest: '90s', restSec: 90, defaultLog: '3x10 per arm, 25lb' }
                 ]
             },
             {
                 id: 'legs',
-                shortLabel: 'Legs',
-                day: 'Legs',
-                title: 'Legs (home or gym)',
-                focus: 'Lower Body Strength',
+                tabLabel: 'Legs',
+                badge: 'Legs',
                 location: 'Home or Gym',
-                finisher: 'Superset 3a DB walking lunges (30s rest) into 3b Seated Calf Raises (60s rest).',
+                subtitle: 'Lower Body Strength',
+                category: 'strength',
                 exercises: [
-                    { id: 'leg_1', name: '1. Barbell Back Squats (4 x 5-8)', detail: 'Strict rest: 90s', sets: 4, targetReps: '4x5-8', restRule: '90s', initialNote: '4x8, 150lb' },
-                    { id: 'leg_2', name: '2. Barbell RDLs (3 x 8-10)', detail: 'Strict rest: 75s', sets: 3, targetReps: '3x8-10', restRule: '75s', initialNote: '3x8, 140lb' },
-                    { id: 'leg_3a', name: '3a. DB walking lunges (3 x 10-12/leg)', detail: 'Superset w/ 3b — 30s rest', sets: 3, targetReps: '3x10-12/leg', restRule: '30s (Superset w/ 3b)', initialNote: '3x10, 25lb per arm' },
-                    { id: 'leg_3b', name: '3b. Seated Calf Raises (3 x 15-20)', detail: '60s rest after 3b', sets: 3, targetReps: '3x15-20', restRule: '60s', initialNote: '3x15, 35lb' },
-                    { id: 'leg_4', name: '4. Weighted glute bridge (2 x 15-20)', detail: 'Strict rest: 60s', sets: 2, targetReps: '2x15-20', restRule: '60s', initialNote: '3x15, 35lb' }
+                    { id: 'l1', name: '1. Barbell Back Squats', target: '4 x 5-8', sets: 4, rest: '90s', restSec: 90, defaultLog: '4x8, 150lb' },
+                    { id: 'l2', name: '2. Barbell RDLs', target: '3 x 8-10', sets: 3, rest: '75s', restSec: 75, defaultLog: '3x8, 140lb' },
+                    { id: 'l3a', name: '3a. DB walking lunges', target: '3 x 10-12/leg', sets: 3, rest: '30s (Superset -> 3b)', restSec: 30, supersetTag: 'Superset 3a/3b', defaultLog: '3x10, 25lb per arm' },
+                    { id: 'l3b', name: '3b. Seated Calf Raises', target: '3 x 15-20', sets: 3, rest: '60s (After 3b)', restSec: 60, supersetTag: 'Superset 3a/3b', defaultLog: '3x15, 35lb' },
+                    { id: 'l4', name: '4. Weighted glute bridge', target: '2 x 15-20', sets: 2, rest: '60s', restSec: 60, defaultLog: '3x15, 35lb' }
                 ]
             },
             {
                 id: 'rest',
-                shortLabel: 'Rest',
-                day: 'Rest',
-                title: 'Rest & Recovery',
-                focus: 'Full Recovery',
-                location: 'Anywhere',
-                finisher: 'Full recovery day — light walking, mobility, or complete rest.',
+                tabLabel: 'Rest',
+                badge: 'Rest',
+                location: 'Recovery',
+                subtitle: 'Rest + Active Recovery',
+                category: 'rest',
+                isRest: true,
                 exercises: [
-                    { id: 'rest_1', name: 'Active Recovery / Mobility / Rest', detail: 'Full recovery', sets: 1, targetReps: 'Rest Day', restRule: 'Full recovery', initialNote: 'Rest' }
+                    { id: 'r1', name: 'Active Recovery / Mobility / Walk', target: 'Optional light movement', sets: 1, rest: 'None', restSec: null, defaultLog: '' }
                 ]
             },
             {
                 id: 'torso',
-                shortLabel: 'Torso',
-                day: 'Chest, Back & Core',
-                title: 'Chest, Back & Core (home or gym)',
-                focus: 'Upper Torso Supersets',
+                tabLabel: 'Torso',
+                badge: 'Chest, Back & Core',
                 location: 'Home or Gym',
-                finisher: 'Antagonist supersets: 1a/1b (45s/90s rest) and 2a/2b (30s/75s rest).',
+                subtitle: 'Chest, Back & Core',
+                category: 'strength',
                 exercises: [
-                    { id: 'tor_1a', name: '1a. Barbell Bench Press (4 x 5-8)', detail: 'Superset w/ 1b — 45s rest', sets: 4, targetReps: '4x5-8', restRule: '45s (Superset w/ 1b)', initialNote: '4x8, 150lb' },
-                    { id: 'tor_1b', name: '1b. Barbell Bent Over Row (4 x 6-10)', detail: '90s rest after 1b', sets: 4, targetReps: '4x6-10', restRule: '90s', initialNote: '4x8, 90lb' },
-                    { id: 'tor_2a', name: '2a. DB Incline Bench Press (3 x 10-12)', detail: 'Superset w/ 2b — 30s rest', sets: 3, targetReps: '3x10-12', restRule: '30s (Superset w/ 2b)', initialNote: '3x10, 110lb' },
-                    { id: 'tor_2b', name: '2b. Pulls ups / chin ups (3 x 6-10)', detail: '75s rest after 2b', sets: 3, targetReps: '3x6-10', restRule: '75s', initialNote: '3x8' },
-                    { id: 'tor_3', name: '3. Hanging knee raises (3 x 12-15)', detail: 'Strict rest: 60s', sets: 3, targetReps: '3x12-15', restRule: '60s', initialNote: '3x12' }
+                    { id: 't1a', name: '1a. Barbell Bench Press', target: '4 x 5-8', sets: 4, rest: '45s (Superset -> 1b)', restSec: 45, supersetTag: 'Superset 1a/1b', defaultLog: '4x8, 150lb' },
+                    { id: 't1b', name: '1b. Barbell Bent Over Row', target: '4 x 6-10', sets: 4, rest: '90s (After 1b)', restSec: 90, supersetTag: 'Superset 1a/1b', defaultLog: '4x8, 90lb' },
+                    { id: 't2a', name: '2a. DB Incline Bench Press', target: '3 x 10-12', sets: 3, rest: '30s (Superset -> 2b)', restSec: 30, supersetTag: 'Superset 2a/2b', defaultLog: '3x10, 110lb' },
+                    { id: 't2b', name: '2b. Pulls ups / chin ups', target: '3 x 6-10', sets: 3, rest: '75s (After 2b)', restSec: 75, supersetTag: 'Superset 2a/2b', defaultLog: '3x8' },
+                    { id: 't3', name: '3. Hanging knee raises', target: '3 x 12-15', sets: 3, rest: '60s', restSec: 60, defaultLog: '3x12' }
                 ]
             },
             {
-                id: 'modcardio',
-                shortLabel: 'Mod Cardio',
-                day: 'Moderate Cardio',
-                title: 'Moderate Cardio (gym)',
-                focus: 'Zone 3/4 Tempo (~130 bpm)',
+                id: 'mod',
+                tabLabel: 'Mod Cardio',
+                badge: 'Moderate Cardio',
                 location: 'Gym',
-                finisher: 'Continuous 30-minute tempo effort targeting ~130 bpm.',
+                subtitle: 'Moderate Cardio (Zone 3/4)',
+                category: 'cardio',
                 exercises: [
-                    { id: 'mc_1', name: '30 min zone 3/4 (130bpm)', detail: 'Continuous / 130bpm', sets: 1, targetReps: '30 min', restRule: 'Continuous / 130bpm', initialNote: '30min' }
+                    { id: 'm1', name: '30 min zone 3/4 (130bpm)', target: '30 min @ ~130 bpm', sets: 1, rest: 'Continuous', restSec: null, defaultLog: '30 min' }
                 ]
             },
             {
-                id: 'limbs',
-                shortLabel: 'Shoulders/Arms',
-                day: 'Shoulders, Biceps, Triceps & Core',
-                title: 'Shoulders, Biceps, Triceps & Core (home or gym)',
-                focus: 'Delts, Arms & Core Supersets',
+                id: 'arms',
+                tabLabel: 'Shoulders/Arms',
+                badge: 'Shoulders, Arms & Core',
                 location: 'Home or Gym',
-                finisher: 'Fast 30s transitions between paired exercises (1a/1b, 2a/2b, 3a/3b).',
+                subtitle: 'Shoulders, Biceps, Triceps & Core',
+                category: 'strength',
                 exercises: [
-                    { id: 'sh_1a', name: '1a. Barbell Overhead Press (or Half-Kneeling DB OHP) (3 x 8-10)', detail: 'Superset w/ 1b — 30s rest', sets: 3, targetReps: '3x8-10', restRule: '30s (Superset w/ 1b)', initialNote: '3x8, 65lb' },
-                    { id: 'sh_1b', name: '1b. Face pulls (3 x 15-20)', detail: '75s rest after 1b', sets: 3, targetReps: '3x15-20', restRule: '75s', initialNote: '3x15' },
-                    { id: 'sh_2a', name: '2a. DB bicep curls or hammer curls (3 x 10-12)', detail: 'Superset w/ 2b — 30s rest', sets: 3, targetReps: '3x10-12', restRule: '30s (Superset w/ 2b)', initialNote: '3x10, 20lb per arm' },
-                    { id: 'sh_2b', name: '2b. Tricep extension or dips (3 x 12-15)', detail: '60s rest after 2b', sets: 3, targetReps: '3x12-15', restRule: '60s', initialNote: '3x12 dips' },
-                    { id: 'sh_3a', name: '3a. DB lateral raises (3 x 15-20)', detail: 'Superset w/ 3b — 30s rest', sets: 3, targetReps: '3x15-20', restRule: '30s (Superset w/ 3b)', initialNote: '3x15, 10lb per arm' },
-                    { id: 'sh_3b', name: '3b. Russian twists or ab rolls (3 x 12-15)', detail: '60s rest after 3b', sets: 3, targetReps: '3x12-15', restRule: '60s', initialNote: '' }
+                    { id: 'a1a', name: '1a. Barbell Overhead Press (or Half-Kneeling DB OHP)', target: '3 x 8-10', sets: 3, rest: '30s (Superset -> 1b)', restSec: 30, supersetTag: 'Superset 1a/1b', defaultLog: '3x8, 65lb' },
+                    { id: 'a1b', name: '1b. Face pulls', target: '3 x 15-20', sets: 3, rest: '75s (After 1b)', restSec: 75, supersetTag: 'Superset 1a/1b', defaultLog: '3x15' },
+                    { id: 'a2a', name: '2a. DB bicep curls or hammer curls', target: '3 x 10-12', sets: 3, rest: '30s (Superset -> 2b)', restSec: 30, supersetTag: 'Superset 2a/2b', defaultLog: '3x10, 20lb per arm' },
+                    { id: 'a2b', name: '2b. Tricep extension or dips', target: '3 x 12-15', sets: 3, rest: '60s (After 2b)', restSec: 60, supersetTag: 'Superset 2a/2b', defaultLog: '3x12 dips' },
+                    { id: 'a3a', name: '3a. DB lateral raises', target: '3 x 15-20', sets: 3, rest: '30s (Superset -> 3b)', restSec: 30, supersetTag: 'Superset 3a/3b', defaultLog: '3x15, 10lb per arm' },
+                    { id: 'a3b', name: '3b. Russian twists or ab rolls', target: '3 x 12-15', sets: 3, rest: '60s (After 3b)', restSec: 60, supersetTag: 'Superset 3a/3b', defaultLog: '' }
                 ]
             },
             {
                 id: 'hiit',
-                shortLabel: 'HIIT',
-                day: 'HIIT Cardio',
-                title: 'HIIT Cardio (gym)',
-                focus: 'Anaerobic / VO2 Intervals',
+                tabLabel: 'HIIT',
+                badge: 'HIIT Cardio',
                 location: 'Gym',
-                finisher: '4 rounds of 4 minutes high-intensity effort with active recovery intervals.',
+                subtitle: 'High-Intensity Interval Training',
+                category: 'cardio',
                 exercises: [
-                    { id: 'hiit_1', name: 'HIIT - 4 min on, recovery x4', detail: '4 min recovery intervals', sets: 4, targetReps: '4x4 min', restRule: '4 min recovery intervals', initialNote: '4x4 min' }
+                    { id: 'h1', name: 'HIIT - 4 min on, recovery x4', target: '4 x 4 min intervals', sets: 4, rest: 'Active recovery', restSec: null, defaultLog: '4x4 min' }
                 ]
             }
         ];
 
-        // Build default starting notes from routine definitions
-        function getDefaultNotes() {
-            const defaults = {};
+        const STORAGE_KEY = 'workout_tracker_4s2c_v1';
+
+        function getDefaultLogs() {
+            const logs = {};
             workoutData.forEach(session => {
                 session.exercises.forEach(ex => {
-                    if (ex.initialNote) {
-                        defaults[ex.id] = ex.initialNote;
-                    }
+                    logs[ex.id] = ex.defaultLog || '';
                 });
             });
-            return defaults;
+            return logs;
         }
 
-        // LocalStorage State Management (Fresh v4 key for 8-session 4x strength + cardio routine)
-        const STORAGE_KEY = 'workout_tracker_8session_v4';
         let state = {
-            currentDayIndex: 0,
-            completedSets: {},
-            exerciseNotes: getDefaultNotes(),
-            sessionDays: {},
-            lastCompletedSession: null
+            currentTabIndex: 0,
+            setsCompleted: {},
+            log: getDefaultLogs(),
+            plannedDay: {},
+            lastCompleted: null
         };
 
         function loadState() {
-            const defaultNotes = getDefaultNotes();
+            const defaults = getDefaultLogs();
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
                     state = {
-                        currentDayIndex: typeof parsed.currentDayIndex === 'number' && parsed.currentDayIndex < workoutData.length ? parsed.currentDayIndex : 0,
-                        completedSets: parsed.completedSets || {},
-                        exerciseNotes: { ...defaultNotes, ...(parsed.exerciseNotes || {}) },
-                        sessionDays: parsed.sessionDays || {},
-                        lastCompletedSession: parsed.lastCompletedSession || null
+                        currentTabIndex: typeof parsed.currentTabIndex === 'number' && parsed.currentTabIndex < workoutData.length ? parsed.currentTabIndex : 0,
+                        setsCompleted: parsed.setsCompleted || {},
+                        log: { ...defaults, ...(parsed.log || {}) },
+                        plannedDay: parsed.plannedDay || {},
+                        lastCompleted: parsed.lastCompleted || null
                     };
-                } catch(e) {
-                    console.error("Could not parse saved workout state", e);
+                } catch (e) {
+                    console.error('Error loading saved state:', e);
                 }
             }
         }
 
         function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBanner');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimeout);
+            window._toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
         }
 
         function updateLastCompletedBanner() {
             const banner = document.getElementById('lastCompletedBanner');
             if (!banner) return;
-            if (state.lastCompletedSession) {
-                banner.innerText = `Last completed: ${state.lastCompletedSession.day} (${state.lastCompletedSession.date})`;
+            if (state.lastCompleted && state.lastCompleted.sessionName) {
+                banner.innerText = `Last completed: ${state.lastCompleted.sessionName} (${state.lastCompleted.date})`;
             } else {
-                banner.innerText = 'Last completed: None yet';
+                banner.innerText = 'Ready to start Week 2';
             }
         }
 
-        // Render 8 Session Tabs + 8 Planned Day Text Boxes immediately underneath each session
-        function renderNavTabs() {
-            const navContainer = document.getElementById('daysNav');
-            if (!navContainer) return;
-            navContainer.innerHTML = '';
+        function getCategoryBadgeClasses(category) {
+            if (category === 'strength') {
+                return 'bg-brand-500/20 text-brand-300 border-brand-500/30';
+            } else if (category === 'cardio') {
+                return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+            }
+            return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+        }
 
-            workoutData.forEach((dayData, index) => {
-                const isActive = index === state.currentDayIndex;
-                const isLastCompleted = state.lastCompletedSession && state.lastCompletedSession.id === dayData.id;
-                const plannedDayVal = state.sessionDays[dayData.id] || '';
-                
+        // Render Horizontal 7-Column Session Navigation Bar + Compact Planned Day Inputs
+        function renderNavTabs() {
+            const nav = document.getElementById('daysNav');
+            if (!nav) return;
+            nav.innerHTML = '';
+
+            workoutData.forEach((session, idx) => {
+                const isActive = idx === state.currentTabIndex;
+                const plannedVal = state.plannedDay[session.id] || '';
+                const isLastCompleted = state.lastCompleted && state.lastCompleted.sessionId === session.id;
+
                 let totalSets = 0;
                 let doneSets = 0;
-                dayData.exercises.forEach(ex => {
-                    for(let s=1; s<=ex.sets; s++) {
+                session.exercises.forEach(ex => {
+                    for (let s = 1; s <= ex.sets; s++) {
                         totalSets++;
-                        if (state.completedSets[`${ex.id}-${s}`]) doneSets++;
+                        if (state.setsCompleted[`${ex.id}-${s}`]) doneSets++;
                     }
                 });
-                const isDayComplete = totalSets > 0 && totalSets === doneSets;
+                const isComplete = totalSets > 0 && totalSets === doneSets;
 
-                const tabWrapper = document.createElement('div');
-                tabWrapper.className = 'flex flex-col items-stretch space-y-1 shrink-0 w-[86px]';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-stretch space-y-1 shrink-0 w-[102px] sm:flex-1 sm:min-w-[96px]';
 
-                const tab = document.createElement('button');
-                tab.onclick = () => switchDay(index);
-                tab.className = `w-full px-1.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center justify-center space-x-1 ${
-                    isActive 
-                        ? 'bg-brand-600 text-white shadow-md shadow-brand-950/50' 
-                        : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'
+                const btn = document.createElement('button');
+                btn.onclick = () => switchTab(idx);
+                btn.className = `w-full px-1.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center justify-center space-x-1 ${
+                    isActive
+                        ? 'bg-brand-600 text-white shadow-md shadow-brand-950/50'
+                        : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700/60'
                 }`;
 
-                tab.innerHTML = `
-                    <span class="truncate">${dayData.shortLabel}</span>
-                    ${isDayComplete 
-                        ? '<i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400 shrink-0"></i>' 
-                        : (doneSets > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-400 shrink-0"></span>` : '')
-                    }
-                    ${isLastCompleted ? '<span title="Last Completed Session" class="px-1 text-[9px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Last</span>' : ''}
-                `;
+                let statusBadge = '';
+                if (isComplete) {
+                    statusBadge += `<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
+                } else if (doneSets > 0) {
+                    statusBadge += `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>`;
+                }
+
+                if (isLastCompleted) {
+                    statusBadge += `<span class="px-1 py-0.2 rounded text-[9px] font-bold uppercase tracking-tight ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'} shrink-0">Last</span>`;
+                }
+
+                btn.innerHTML = `<span class="truncate">${session.tabLabel}</span>${statusBadge}`;
 
                 const dayInput = document.createElement('input');
                 dayInput.type = 'text';
                 dayInput.placeholder = 'Day...';
-                dayInput.value = plannedDayVal;
-                dayInput.title = `Planned day for ${dayData.shortLabel}`;
-                dayInput.oninput = (e) => saveSessionDay(dayData.id, e.target.value);
-                dayInput.className = 'w-full bg-slate-950/90 border border-slate-700/80 rounded px-1.5 py-0.5 text-[11px] text-center text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500';
+                dayInput.value = plannedVal;
+                dayInput.title = `Planned day for ${session.tabLabel}`;
+                dayInput.oninput = (e) => {
+                    state.plannedDay[session.id] = e.target.value;
+                    saveState();
+                };
+                dayInput.className = 'w-full bg-slate-950 border border-slate-700/80 rounded-lg px-1.5 py-1 text-[11px] text-center text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition';
 
-                tabWrapper.appendChild(tab);
-                tabWrapper.appendChild(dayInput);
-                navContainer.appendChild(tabWrapper);
+                wrapper.appendChild(btn);
+                wrapper.appendChild(dayInput);
+                nav.appendChild(wrapper);
             });
-            lucide.createIcons();
         }
 
-        function renderDayContent() {
-            const dayData = workoutData[state.currentDayIndex];
-            
-            document.getElementById('dayBadge').innerText = dayData.shortLabel;
-            document.getElementById('dayTitle').innerText = dayData.title;
-            document.getElementById('dayDuration').innerHTML = `<i data-lucide="layers" class="w-3.5 h-3.5 mr-1"></i> ${dayData.focus}`;
-            document.getElementById('dayLocation').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 mr-1"></i> ${dayData.location}`;
-            document.getElementById('warmupText').innerText = ` ${dayData.finisher}`;
+        // Render Active Session Header & Exercise Cards
+        function renderSessionContent() {
+            const session = workoutData[state.currentTabIndex];
+            const badge = document.getElementById('dayBadge');
+            const locationEl = document.getElementById('dayLocation');
+            const titleEl = document.getElementById('dayTitle');
+            const list = document.getElementById('exerciseList');
 
-            const listContainer = document.getElementById('exerciseList');
-            listContainer.innerHTML = '';
+            if (!session || !badge || !locationEl || !titleEl || !list) return;
 
-            dayData.exercises.forEach(ex => {
-                const noteValue = state.exerciseNotes[ex.id] || '';
+            badge.innerText = session.badge;
+            badge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getCategoryBadgeClasses(session.category)}`;
+
+            locationEl.innerHTML = `
+                <svg class="w-3.5 h-3.5 mr-1 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>${session.location}</span>
+            `;
+
+            titleEl.innerText = session.subtitle;
+            list.innerHTML = '';
+
+            session.exercises.forEach(ex => {
+                const logVal = state.log[ex.id] !== undefined ? state.log[ex.id] : '';
                 const card = document.createElement('div');
-                card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700/80 transition';
+                card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm hover:border-slate-700 transition';
 
-                let setBoxesHtml = '';
+                // Interactive Set Checkboxes
+                let setsHtml = '';
                 for (let s = 1; s <= ex.sets; s++) {
-                    const setId = `${ex.id}-${s}`;
-                    const isChecked = !!state.completedSets[setId];
-                    const labelText = ex.sets === 1 ? 'Complete Session' : `Set ${s}`;
-                    setBoxesHtml += `
-                        <button 
-                            onclick="toggleSet('${setId}')" 
-                            class="flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center space-x-1.5 transition ${
-                                isChecked 
-                                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' 
-                                    : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'
+                    const setKey = `${ex.id}-${s}`;
+                    const checked = !!state.setsCompleted[setKey];
+                    const label = session.isRest ? 'Mark Rest Day Complete' : `Set ${s}`;
+                    const checkIcon = checked
+                        ? `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
+                        : `<svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/></svg>`;
+
+                    setsHtml += `
+                        <button
+                            onclick="toggleSet('${setKey}')"
+                            class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center space-x-1.5 transition ${
+                                checked
+                                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                                    : 'bg-slate-800/90 border-slate-700 text-slate-300 hover:border-slate-600'
                             }">
-                            <span>${labelText}</span>
-                            <i data-lucide="${isChecked ? 'check-square' : 'square'}" class="w-3.5 h-3.5 ${isChecked ? 'text-emerald-400' : 'text-slate-500'}"></i>
+                            <span>${label}</span>
+                            ${checkIcon}
                         </button>
                     `;
                 }
 
+                // Superset Badge (if applicable)
+                const supersetBadge = ex.supersetTag
+                    ? `<span class="text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-500/30">${ex.supersetTag}</span>`
+                    : '';
+
+                // Rest Period Pill (Clickable if numeric seconds exist)
+                const restPill = ex.restSec
+                    ? `<button onclick="startRestFromExercise(${ex.restSec})" title="Tap to start ${ex.restSec}s rest timer" class="text-xs font-medium bg-brand-950/90 hover:bg-brand-900 text-brand-300 px-2.5 py-1 rounded-lg border border-brand-700/50 flex items-center space-x-1 transition">
+                           <svg class="w-3 h-3 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+                           <span>Rest: ${ex.rest}</span>
+                       </button>`
+                    : `<span class="text-xs font-medium bg-slate-800/80 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-700/50">
+                           Rest: ${ex.rest}
+                       </span>`;
+
                 card.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-2">
-                        <div>
-                            <h3 class="font-bold text-slate-100 text-base">${ex.name}</h3>
-                            <p class="text-xs text-slate-400">${ex.detail}</p>
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-bold text-slate-100 text-base leading-snug">${ex.name}</h3>
+                                ${supersetBadge}
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5 self-start">
-                            <span class="text-xs font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/50">
-                                ${ex.targetReps}
+                        <div class="flex flex-wrap items-center gap-1.5 self-start shrink-0">
+                            <span class="text-xs font-semibold bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700/70">
+                                ${ex.target}
                             </span>
-                            <span class="text-xs font-medium bg-brand-950/80 text-brand-300 px-2 py-1 rounded-md border border-brand-800/50">
-                                Rest: ${ex.restRule}
-                            </span>
+                            ${restPill}
                         </div>
                     </div>
 
-                    <div class="flex space-x-2 my-3">
-                        ${setBoxesHtml}
+                    <div class="${ex.sets === 1 ? 'flex' : 'grid grid-cols-2 sm:flex'} gap-2 my-3">
+                        ${setsHtml}
                     </div>
 
-                    <div class="mt-2 pt-2 border-t border-slate-800/80">
-                        <div class="flex items-center space-x-2">
-                            <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                            <input 
-                                type="text" 
-                                placeholder="Log sets, reps, weight or notes..." 
-                                value="${noteValue.replace(/"/g, '&quot;')}"
-                                oninput="saveNote('${ex.id}', this.value)"
-                                class="bg-transparent text-xs text-slate-200 placeholder-slate-600 w-full focus:outline-none focus:border-brand-500 border-b border-transparent py-0.5"
+                    <div class="mt-3 pt-2.5 border-t border-slate-800/80">
+                        <label class="flex items-center space-x-2">
+                            <span class="text-[11px] font-medium text-slate-500 shrink-0">${session.isRest ? 'Recovery Notes:' : 'Weight / Reps:'}</span>
+                            <input
+                                type="text"
+                                placeholder="${session.isRest ? 'e.g., 20 min walk, stretching...' : 'e.g., 3x10, 35lb...'}"
+                                value="${logVal.replace(/"/g, '&quot;')}"
+                                oninput="updateExerciseLog('${ex.id}', this.value)"
+                                class="bg-slate-950/70 border border-slate-800 focus:border-brand-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-600 w-full focus:outline-none transition"
                             />
-                        </div>
+                        </label>
                     </div>
                 `;
-                listContainer.appendChild(card);
+                list.appendChild(card);
             });
 
-            updateDayProgress();
-            lucide.createIcons();
+            updateProgress();
         }
 
-        function updateDayProgress() {
-            const dayData = workoutData[state.currentDayIndex];
+        function updateProgress() {
+            const session = workoutData[state.currentTabIndex];
+            const progressText = document.getElementById('progressText');
+            const progressBar = document.getElementById('progressBar');
+            if (!session || !progressText || !progressBar) return;
+
             let total = 0;
             let done = 0;
-            dayData.exercises.forEach(ex => {
+            session.exercises.forEach(ex => {
                 for (let s = 1; s <= ex.sets; s++) {
                     total++;
-                    if (state.completedSets[`${ex.id}-${s}`]) done++;
+                    if (state.setsCompleted[`${ex.id}-${s}`]) done++;
                 }
             });
 
-            document.getElementById('progressText').innerText = `${done} of ${total} sets done`;
+            progressText.innerText = `${done} of ${total} sets done`;
             const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-            document.getElementById('progressBar').style.width = `${pct}%`;
+            progressBar.style.width = `${pct}%`;
 
             if (total > 0 && done === total) {
                 const todayStr = new Date().toLocaleDateString();
-                if (!state.lastCompletedSession || state.lastCompletedSession.id !== dayData.id || state.lastCompletedSession.date !== todayStr) {
-                    state.lastCompletedSession = {
-                        id: dayData.id,
-                        day: dayData.shortLabel,
+                if (!state.lastCompleted || state.lastCompleted.sessionId !== session.id || state.lastCompleted.date !== todayStr) {
+                    state.lastCompleted = {
+                        sessionId: session.id,
+                        sessionName: session.tabLabel,
                         date: todayStr
                     };
                     saveState();
@@ -517,108 +598,118 @@
             }
         }
 
-        // Interaction Handlers
-        function switchDay(index) {
-            state.currentDayIndex = index;
+        function switchTab(idx) {
+            state.currentTabIndex = idx;
             saveState();
             renderNavTabs();
-            renderDayContent();
+            renderSessionContent();
         }
 
-        function toggleSet(setId) {
-            state.completedSets[setId] = !state.completedSets[setId];
+        function toggleSet(setKey) {
+            state.setsCompleted[setKey] = !state.setsCompleted[setKey];
             saveState();
-            renderDayContent();
+            renderSessionContent();
             renderNavTabs();
         }
 
-        function saveNote(exId, value) {
-            state.exerciseNotes[exId] = value;
-            saveState();
-        }
-
-        function saveSessionDay(sessionId, value) {
-            state.sessionDays[sessionId] = value;
+        function updateExerciseLog(exId, val) {
+            state.log[exId] = val;
             saveState();
         }
 
         function resetCurrentDay() {
-            const dayData = workoutData[state.currentDayIndex];
-            dayData.exercises.forEach(ex => {
+            const session = workoutData[state.currentTabIndex];
+            if (!session) return;
+            session.exercises.forEach(ex => {
                 for (let s = 1; s <= ex.sets; s++) {
-                    delete state.completedSets[`${ex.id}-${s}`];
+                    delete state.setsCompleted[`${ex.id}-${s}`];
                 }
             });
             saveState();
-            renderDayContent();
+            renderSessionContent();
             renderNavTabs();
+            showToast(`Reset ${session.tabLabel} checkmarks`);
         }
 
         function confirmResetWeek() {
-            document.getElementById('confirmModal').classList.remove('hidden');
+            const modal = document.getElementById('confirmModal');
+            if (modal) modal.classList.remove('hidden');
         }
 
         function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
+            const modal = document.getElementById('confirmModal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function executeResetWeek() {
-            state.completedSets = {};
+            state.setsCompleted = {};
             saveState();
-            renderDayContent();
+            renderSessionContent();
             renderNavTabs();
             closeConfirmModal();
+            showToast('Cleared checkmarks across all 7 tabs');
         }
 
-        // CSV Export and Import Logic
+        // CSV Export & Import
+        function escapeCSV(val) {
+            const str = val === null || val === undefined ? '' : String(val);
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
         function exportToCSV() {
-            const lastCompletedStr = state.lastCompletedSession
-                ? `${state.lastCompletedSession.day} (${state.lastCompletedSession.date})`
+            const headers = [
+                'Date',
+                'Session_ID',
+                'Session_Name',
+                'Planned_Day',
+                'Exercise_ID',
+                'Exercise_Name',
+                'Target',
+                'Sets_Completed',
+                'Total_Sets',
+                'Weight_Reps_Log',
+                'Last_Completed_Session'
+            ];
+            const rows = [headers.join(',')];
+            const dateStr = new Date().toISOString().split('T')[0];
+            const lastCompletedStr = state.lastCompleted
+                ? `${state.lastCompleted.sessionName} (${state.lastCompleted.date})`
                 : '';
 
-            const rows = [[
-                "Session ID",
-                "Session Name",
-                "Planned Day",
-                "Exercise ID",
-                "Exercise Name",
-                "Completed Sets",
-                "Target Sets",
-                "Logged Weight/Notes",
-                "Last Completed Date"
-            ]];
-            
-            workoutData.forEach(day => {
-                const plannedDay = state.sessionDays[day.id] || "";
-                day.exercises.forEach(ex => {
+            workoutData.forEach(session => {
+                const pDay = state.plannedDay[session.id] || '';
+                session.exercises.forEach(ex => {
                     let doneSets = 0;
                     for (let s = 1; s <= ex.sets; s++) {
-                        if (state.completedSets[`${ex.id}-${s}`]) doneSets++;
+                        if (state.setsCompleted[`${ex.id}-${s}`]) doneSets++;
                     }
-                    const note = state.exerciseNotes[ex.id] || "";
+                    const note = state.log[ex.id] || '';
                     rows.push([
-                        day.id,
-                        `"${day.title.replace(/"/g, '""')}"`,
-                        `"${plannedDay.replace(/"/g, '""')}"`,
-                        ex.id,
-                        `"${ex.name.replace(/"/g, '""')}"`,
+                        escapeCSV(dateStr),
+                        escapeCSV(session.id),
+                        escapeCSV(session.tabLabel),
+                        escapeCSV(pDay),
+                        escapeCSV(ex.id),
+                        escapeCSV(ex.name),
+                        escapeCSV(ex.target),
                         doneSets,
                         ex.sets,
-                        `"${note.replace(/"/g, '""')}"`,
-                        `"${lastCompletedStr.replace(/"/g, '""')}"`
-                    ]);
+                        escapeCSV(note),
+                        escapeCSV(lastCompletedStr)
+                    ].join(','));
                 });
             });
 
-            const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            const dateStr = new Date().toISOString().split('T')[0];
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `workout_log_8session_${dateStr}.csv`);
+            const csvBlob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(csvBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `workout_log_${dateStr}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Exported CSV log');
         }
 
         function parseCSVLine(line) {
@@ -626,19 +717,19 @@
             let current = '';
             let inQuotes = false;
             for (let i = 0; i < line.length; i++) {
-                const char = line[i];
-                if (char === '"') {
+                const ch = line[i];
+                if (ch === '"') {
                     if (inQuotes && line[i + 1] === '"') {
                         current += '"';
                         i++;
                     } else {
                         inQuotes = !inQuotes;
                     }
-                } else if (char === ',' && !inQuotes) {
+                } else if (ch === ',' && !inQuotes) {
                     result.push(current);
                     current = '';
                 } else {
-                    current += char;
+                    current += ch;
                 }
             }
             result.push(current);
@@ -651,130 +742,195 @@
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const text = e.target.result;
-                const lines = text.split(/\r?\n/);
-                if (lines.length <= 1) return;
+                try {
+                    const lines = (e.target.result || '').split(/\r?\n/);
+                    if (lines.length <= 1) return;
 
-                const header = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
-                const sessionIdIdx = header.indexOf('session id');
-                const plannedDayIdx = header.indexOf('planned day');
-                const exIdIdx = header.indexOf('exercise id');
-                const completedSetsIdx = header.indexOf('completed sets');
-                const notesIdx = header.findIndex(h => h.includes('logged weight') || h.includes('weight/reps/notes'));
+                    const header = parseCSVLine(lines[0]).map(h => h.trim());
+                    const idxSessionId = header.indexOf('Session_ID');
+                    const idxPlannedDay = header.indexOf('Planned_Day');
+                    const idxExerciseId = header.indexOf('Exercise_ID');
+                    const idxSetsCompleted = header.indexOf('Sets_Completed');
+                    const idxWeightLog = header.indexOf('Weight_Reps_Log');
+                    const idxLastCompleted = header.indexOf('Last_Completed_Session');
 
-                for (let i = 1; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line) continue;
-                    const cols = parseCSVLine(line);
+                    const exSetMap = {};
+                    workoutData.forEach(s => s.exercises.forEach(ex => { exSetMap[ex.id] = ex.sets; }));
 
-                    if (exIdIdx !== -1 && notesIdx !== -1) {
-                        const exId = (cols[exIdIdx] || '').trim();
-                        const note = cols[notesIdx] !== undefined ? cols[notesIdx] : '';
-                        const sessionId = sessionIdIdx !== -1 ? (cols[sessionIdIdx] || '').trim() : exId.split('_')[0];
-                        const plannedDay = plannedDayIdx !== -1 && cols[plannedDayIdx] !== undefined ? cols[plannedDayIdx] : '';
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+                        const cols = parseCSVLine(line);
 
-                        if (exId) {
-                            state.exerciseNotes[exId] = note;
+                        const sessionId = idxSessionId >= 0 ? cols[idxSessionId] : '';
+                        const pDay = idxPlannedDay >= 0 ? cols[idxPlannedDay] : '';
+                        const exId = idxExerciseId >= 0 ? cols[idxExerciseId] : '';
+                        const doneCount = idxSetsCompleted >= 0 ? parseInt(cols[idxSetsCompleted], 10) || 0 : 0;
+                        const weightNote = idxWeightLog >= 0 ? cols[idxWeightLog] : '';
+                        const lastCompStr = idxLastCompleted >= 0 ? cols[idxLastCompleted] : '';
+
+                        if (sessionId && idxPlannedDay >= 0) {
+                            state.plannedDay[sessionId] = pDay;
                         }
-                        if (sessionId && plannedDayIdx !== -1) {
-                            state.sessionDays[sessionId] = plannedDay;
-                        }
-                        if (exId && completedSetsIdx !== -1 && cols[completedSetsIdx] !== undefined) {
-                            const doneCount = parseInt(cols[completedSetsIdx], 10) || 0;
-                            const targetEx = workoutData.flatMap(d => d.exercises).find(x => x.id === exId);
-                            if (targetEx) {
-                                for (let s = 1; s <= targetEx.sets; s++) {
-                                    state.completedSets[`${exId}-${s}`] = s <= doneCount;
+
+                        if (exId && exSetMap[exId] !== undefined) {
+                            state.log[exId] = weightNote;
+                            const maxSets = exSetMap[exId];
+                            for (let s = 1; s <= maxSets; s++) {
+                                if (s <= doneCount) {
+                                    state.setsCompleted[`${exId}-${s}`] = true;
+                                } else {
+                                    delete state.setsCompleted[`${exId}-${s}`];
                                 }
                             }
                         }
+
+                        if (lastCompStr && lastCompStr.includes('(')) {
+                            const match = lastCompStr.match(/^(.+?)\s*\((.+?)\)$/);
+                            if (match) {
+                                const matchedSession = workoutData.find(w => w.tabLabel === match[1].trim());
+                                state.lastCompleted = {
+                                    sessionId: matchedSession ? matchedSession.id : (sessionId || ''),
+                                    sessionName: match[1].trim(),
+                                    date: match[2].trim()
+                                };
+                            }
+                        }
                     }
+
+                    saveState();
+                    updateLastCompletedBanner();
+                    renderNavTabs();
+                    renderSessionContent();
+                    showToast('CSV imported successfully');
+                } catch (err) {
+                    console.error('CSV import error:', err);
+                    showToast('Error reading CSV file');
+                } finally {
+                    event.target.value = '';
                 }
-                saveState();
-                renderNavTabs();
-                renderDayContent();
-                event.target.value = '';
-                const banner = document.getElementById('lastCompletedBanner');
-                if (banner) banner.innerText = 'Workout log successfully imported!';
             };
             reader.readAsText(file);
         }
 
-        // Rest Timer Logic
+        // Rest Timer Controls
         let timerSeconds = 90;
+        let lastPresetSeconds = 90;
         let timerInterval = null;
         let isTimerRunning = false;
 
         function formatTime(secs) {
-            const m = Math.floor(secs / 60).toString().padStart(2, '0');
-            const s = (secs % 60).toString().padStart(2, '0');
+            const safeSecs = Math.max(0, secs);
+            const m = Math.floor(safeSecs / 60).toString().padStart(2, '0');
+            const s = (safeSecs % 60).toString().padStart(2, '0');
             return `${m}:${s}`;
         }
 
         function updateTimerDisplay() {
             const formatted = formatTime(timerSeconds);
-            const displayEl = document.getElementById('timerDisplay');
-            const clockEl = document.getElementById('modalTimerClock');
-            if (displayEl) displayEl.innerText = formatted;
-            if (clockEl) clockEl.innerText = formatted;
+            const display = document.getElementById('timerDisplay');
+            const clock = document.getElementById('modalTimerClock');
+            if (display) display.innerText = formatted;
+            if (clock) clock.innerText = formatted;
         }
 
         function toggleTimerModal() {
             const modal = document.getElementById('timerModal');
-            modal.classList.toggle('hidden');
+            if (modal) modal.classList.toggle('hidden');
         }
 
         function setTimer(seconds) {
-            stopTimer();
-            timerSeconds = seconds;
+            pauseTimer();
+            timerSeconds = Math.max(0, seconds);
+            lastPresetSeconds = timerSeconds || 90;
             updateTimerDisplay();
         }
 
-        function toggleTimerStart() {
-            const btn = document.getElementById('startTimerBtn');
-            if (isTimerRunning) {
-                clearInterval(timerInterval);
-                isTimerRunning = false;
-                btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i> <span>Resume</span>';
-            } else {
-                if (timerSeconds <= 0) timerSeconds = 90;
-                isTimerRunning = true;
-                btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i> <span>Pause</span>';
-                timerInterval = setInterval(() => {
-                    if (timerSeconds > 0) {
-                        timerSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        stopTimer();
-                        try {
-                            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                            const osc = ctx.createOscillator();
-                            osc.type = 'sine';
-                            osc.frequency.setValueAtTime(880, ctx.currentTime);
-                            osc.connect(ctx.destination);
-                            osc.start();
-                            osc.stop(ctx.currentTime + 0.3);
-                        } catch(e){}
-                    }
-                }, 1000);
-            }
-            lucide.createIcons();
+        function quickStartTimer(seconds) {
+            setTimer(seconds);
+            startTimer();
         }
 
-        function stopTimer() {
+        function adjustTimerSeconds(delta) {
+            timerSeconds = Math.max(0, timerSeconds + delta);
+            updateTimerDisplay();
+        }
+
+        function startRestFromExercise(seconds) {
+            setTimer(seconds);
+            const modal = document.getElementById('timerModal');
+            if (modal) modal.classList.remove('hidden');
+            startTimer();
+        }
+
+        function playBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [0, 0.22].forEach(offset => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + offset);
+                    osc.stop(ctx.currentTime + offset + 0.18);
+                });
+            } catch (e) {}
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            if (timerSeconds <= 0) timerSeconds = lastPresetSeconds || 90;
+            isTimerRunning = true;
+            const btn = document.getElementById('startTimerBtn');
+            if (btn) {
+                btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><span>Pause</span>`;
+            }
+
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    playBeep();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
             clearInterval(timerInterval);
             isTimerRunning = false;
             const btn = document.getElementById('startTimerBtn');
-            if (btn) btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i> <span>Start</span>';
-            lucide.createIcons();
+            if (btn) {
+                btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Start</span>`;
+            }
         }
 
-        // Initialize Application
+        function toggleTimerStart() {
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = lastPresetSeconds || 90;
+            updateTimerDisplay();
+        }
+
+        // Boot App cleanly on window load
         window.onload = function() {
             loadState();
             updateLastCompletedBanner();
             renderNavTabs();
-            renderDayContent();
+            renderSessionContent();
             updateTimerDisplay();
         };
     </script>
